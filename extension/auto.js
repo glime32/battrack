@@ -15,7 +15,10 @@ const LONGTEMPS = 30 * 60e3; // onglet pas regardé depuis 30 min : endormi mêm
 const SON = 5 * 60e3; // un onglet qui a joué du son il y a moins de 5 min est laissé
 const PERIODE = 1; // minutes entre deux passages
 const GARDER = 8; // entrées gardées dans le journal du panneau
-const EXCEPTIONS = ['claude.ai', 'meet.google.com', 'zoom.us', 'discord.com', 'music.youtube.com', 'soundcloud.com'];
+const EXCEPTIONS = ['claude.ai', 'meet.google.com', 'zoom.us', 'discord.com', 'music.youtube.com', 'soundcloud.com', 'web.whatsapp.com'];
+// ajoutées une seule fois aux exceptions déjà enregistrées : retirées avec ✕, elles ne reviennent pas
+// (WhatsApp web, 1/12 : endormi vers 4-7 %, il se rechargeait en entier à chaque retour)
+const AJOUTS = ['web.whatsapp.com'];
 const MESSAGERIES = ['web.whatsapp.com', 'messages.google.com', 'instagram.com', 'snapchat.com', 'discord.com', 'messenger.com'];
 const FOND_AUSSI = []; // exceptions levées quand Helium est en fond (claude.ai retiré le 27/11, sa réponse CL2a : se recharger rame sur batterie)
 const JAMAIS_VIEUX = ['claude.ai', 'keep.google.com']; // jamais endormis parce que vieux
@@ -56,8 +59,16 @@ async function formulaire(id) {
 
 async function reglages() {
   const { auto } = await chrome.storage.local.get('auto');
-  if (auto) return auto;
-  const neuf = { on: true, except: EXCEPTIONS, log: [] };
+  if (auto) {
+    const neufs = AJOUTS.filter((h) => !(auto.ajouts || []).includes(h));
+    if (neufs.length) {
+      auto.ajouts = [...(auto.ajouts || []), ...neufs];
+      for (const h of neufs) if (!auto.except.includes(h)) auto.except.push(h);
+      await chrome.storage.local.set({ auto });
+    }
+    return auto;
+  }
+  const neuf = { on: true, except: EXCEPTIONS, ajouts: AJOUTS, log: [] };
   await chrome.storage.local.set({ auto: neuf });
   return neuf;
 }
