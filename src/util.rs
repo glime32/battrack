@@ -130,6 +130,7 @@ pub struct Paths {
     pub browser: String,
     pub tabs: String,
     pub now: String,
+    pub active: String,
 }
 
 impl Paths {
@@ -143,7 +144,12 @@ impl Paths {
             Ok(s) if !s.is_empty() => format!("{s}/battrack"),
             _ => format!("/tmp/battrack-{}", unsafe { libc::getuid() }),
         };
+        let active = match std::env::var("XDG_RUNTIME_DIR") {
+            Ok(s) if !s.is_empty() => format!("{s}/fenetre-active"),
+            _ => String::new(),
+        };
         Paths {
+            active,
             state: format!("{state_dir}/state.tsv"),
             pid: format!("{run_dir}/daemon.pid"),
             browser: format!("{run_dir}/browser.tsv"),

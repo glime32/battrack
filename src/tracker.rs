@@ -116,6 +116,8 @@ impl Tracker {
             self.scan.dts[gi] = dt;
         }
         let fdall = self.scan.sc.is_multiple_of(10);
+        let mut b = [0u8; 16];
+        self.scan.active = read_into(&self.paths.active, &mut b).map(|x| num(x.trim_ascii()) as i32).unwrap_or(0);
         let attr = self.scan.scan(&mut self.apps, s.mono, p.boot, first, ci, fdall, gi);
         let (mut dbusy, mut dtot) = (0, 0);
         self.last_pkg_w = None;
