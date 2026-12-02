@@ -15,6 +15,8 @@ pub struct App {
     pub wk: [u64; 2],
     pub gpu: [f64; 2],
     pub vid: [f64; 2],
+    /// CPU ticks spent while the app's window (or one of its child processes) was the active one.
+    pub fg: [u64; 2],
     pub last_tk: u64,
     pub last_gpu: f64,
 }
@@ -35,7 +37,7 @@ impl Apps {
         }
         let clean: String = name.chars().map(|c| if c.is_control() { '_' } else { c }).take(39).collect();
         let i = self.list.len();
-        self.list.push(App { name: clean, cpu: [0; 2], wk: [0; 2], gpu: [0.0; 2], vid: [0.0; 2], last_tk: 0, last_gpu: 0.0 });
+        self.list.push(App { name: clean, cpu: [0; 2], wk: [0; 2], gpu: [0.0; 2], vid: [0.0; 2], fg: [0; 2], last_tk: 0, last_gpu: 0.0 });
         self.index.insert(name.to_string(), i);
         i
     }
@@ -46,6 +48,32 @@ impl Apps {
             a.wk = [0; 2];
             a.gpu = [0.0; 2];
             a.vid = [0.0; 2];
+            a.fg = [0; 2];
+        }
+    }
+}
+
+/// The active window's process and all its descendants count as "in front".
+fn foreground(procs: &[Proc], apps: &mut Apps, active: i32, c: usize) {
+    let mut children: HashMap<i32, Vec<i32>> = HashMap::new();
+    for p in procs {
+        children.entry(p.ppid).or_default().push(p.pid);
+    }
+    let mut todo = vec![active];
+    let mut seen = 0;
+    while let Some(pid) = todo.pop() {
+        seen += 1;
+        if seen > 4096 {
+            break;
+        }
+        if let Ok(i) = procs.binary_search_by_key(&pid, |p| p.pid) {
+            let p = &procs[i];
+            if p.dd > 0 {
+                apps.list[p.app].fg[c] += p.dd;
+            }
+        }
+        if let Some(v) = children.get(&pid) {
+            todo.extend(v.iter().copied().filter(|&x| x != pid));
         }
     }
 }
@@ -53,6 +81,8 @@ impl Apps {
 #[derive(Default)]
 struct Proc {
     pid: i32,
+    ppid: i32,
+    dd: u64,
     start: u64,
     ticks: u64,
     wake: u64,
@@ -105,6 +135,8 @@ pub struct Scanner {
     pub gs: u64,
     pub sc: u32,
     pub browser_names: Vec<String>,
+    /// pid of the active window, written by the fenetre-active helper (0 = none or screen locked)
+    pub active: i32,
     hz: u64,
 }
 
@@ -403,6 +435,7 @@ impl Scanner {
             gs: 0,
             sc: 0,
             browser_names,
+            active: 0,
             hz,
         }
     }
@@ -558,6 +591,8 @@ impl Scanner {
 
             let dd = if has_old { tk.saturating_sub(p.ticks) } else if born { tk } else { 0 };
             p.ticks = tk;
+            p.dd = dd;
+            p.ppid = f[4] as i32;
             if let Some(g) = p.cgroup {
                 let c = &mut self.cgroups[g];
                 c.gen = self.sc;
@@ -602,6 +637,9 @@ impl Scanner {
         }
         if !sorted {
             next.sort_by_key(|p| p.pid);
+        }
+        if let (Some(c), true) = (ci, self.active > 0) {
+            foreground(&next, apps, self.active, c);
         }
         let mut sb = [0u8; 256];
         for c in &mut self.cgroups {

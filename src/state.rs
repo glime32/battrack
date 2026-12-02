@@ -267,8 +267,8 @@ impl Acc {
             }
             let _ = writeln!(
                 o,
-                "app\t{}\t{}\t{}\t{:.3}\t{:.3}\t{:.3}\t{:.3}\t{}\t{}",
-                a.name, a.cpu[0], a.cpu[1], a.gpu[0], a.gpu[1], a.vid[0], a.vid[1], a.wk[0], a.wk[1]
+                "app\t{}\t{}\t{}\t{:.3}\t{:.3}\t{:.3}\t{:.3}\t{}\t{}\t{}\t{}",
+                a.name, a.cpu[0], a.cpu[1], a.gpu[0], a.gpu[1], a.vid[0], a.vid[1], a.wk[0], a.wk[1], a.fg[0], a.fg[1]
             );
         }
         write_atomic(path, &o);
@@ -336,6 +336,7 @@ impl Acc {
                     a.gpu = [d(4), d(5)];
                     a.vid = [d(6), d(7)];
                     a.wk = [u(8), u(9)];
+                    a.fg = [u(10), u(11)];
                 }
                 k if v.len() >= 3 && (k == "c0" || k == "c1") => {
                     let c = &mut self.c[(k == "c1") as usize];

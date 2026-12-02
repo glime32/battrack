@@ -79,6 +79,7 @@ L'extension est chargée depuis le dépôt, ses fichiers se mettent donc à jour
 ## Fichiers
 
 - état : `~/.local/state/battrack/state.tsv` · live : `$XDG_RUNTIME_DIR/battrack/` (en RAM)
+- premier plan : si `$XDG_RUNTIME_DIR/fenetre-active` contient un pid (écrit par un petit programme qui suit la fenêtre active, 0 quand l'écran est verrouillé), le calcul de ce processus et de ses enfants est aussi compté « devant » (deux dernières colonnes de chaque ligne `app`)
 - jours : `~/.local/state/battrack/jours/AAAA-MM-JJ.tsv`, copie de l'état au premier enregistrement de chaque jour, gardée pour toujours (la conso d'un jour = le fichier du lendemain moins celui-ci)
 - veilles : `~/.local/state/battrack/veilles.tsv`, une ligne par veille d'une minute ou plus (fin, durée, sommeil profond, Wh, W, ce qui a réveillé, ce qui était branché)
 - onglets : `$XDG_RUNTIME_DIR/battrack/onglets.tsv`, « processus de rendu → sites » laissé par l'extension à chaque passage (sites seulement, pas les titres), pour un relevé lancé au réveil
