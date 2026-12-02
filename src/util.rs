@@ -83,6 +83,7 @@ pub fn unix_now() -> i64 {
 }
 
 pub struct Tm {
+    pub year: i32,
     pub mday: i32,
     pub mon: i32,
     pub hour: i32,
@@ -93,7 +94,7 @@ pub fn local(t: i64) -> Tm {
     let tt = t as libc::time_t;
     let mut tm: libc::tm = unsafe { std::mem::zeroed() };
     unsafe { libc::localtime_r(&tt, &mut tm) };
-    Tm { mday: tm.tm_mday, mon: tm.tm_mon + 1, hour: tm.tm_hour, min: tm.tm_min }
+    Tm { year: tm.tm_year + 1900, mday: tm.tm_mday, mon: tm.tm_mon + 1, hour: tm.tm_hour, min: tm.tm_min }
 }
 
 pub fn dur(s: f64) -> String {

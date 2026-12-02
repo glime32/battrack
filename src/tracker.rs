@@ -58,7 +58,21 @@ impl Tracker {
     pub fn save(&self) {
         if !self.nowrite {
             self.acc.save(&self.apps, &self.paths.state);
+            self.day_snapshot();
         }
+    }
+
+    /// jours/YYYY-MM-DD.tsv: the state as it was at the first save of the day, kept forever.
+    /// One day's use is the next day's file minus this one.
+    fn day_snapshot(&self) {
+        let tm = local(unix_now());
+        let dir = format!("{}/jours", self.paths.state_dir);
+        let day = format!("{dir}/{:04}-{:02}-{:02}.tsv", tm.year, tm.mon, tm.mday);
+        if exists(&day) {
+            return;
+        }
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::copy(&self.paths.state, &day);
     }
 
     /// One line per suspend in veilles.tsv: the totals cannot tell a quiet night from one
