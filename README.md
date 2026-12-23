@@ -81,6 +81,7 @@ The extension is loaded from the checkout, so its files update in place (reopen 
 - state: `~/.local/state/battrack/state.tsv` · live: `$XDG_RUNTIME_DIR/battrack/` (in RAM)
 - foreground: if `$XDG_RUNTIME_DIR/fenetre-active` holds a pid (written by any helper that follows the active window, 0 when the screen is locked), the CPU of that process and its children is also counted as "in front" (last two columns of each `app` line)
 - days: `~/.local/state/battrack/jours/YYYY-MM-DD.tsv`, a copy of the state at the first save of each day, kept forever (one day's use = next file minus this one)
+- alerts: when an app runs today, on battery, at least twice its average of the last 7 days (and 8 points of a core more), after 30 min on battery, one quiet notification, at most once per app per day; logged in `~/.local/state/battrack/alertes.tsv`. `battrack alertes` replays the rule on the recorded days
 - suspends: `~/.local/state/battrack/veilles.tsv`, one line per suspend of a minute or more (end, length, deep sleep, Wh, W, what woke the machine, what was plugged in)
 - tabs: `$XDG_RUNTIME_DIR/battrack/onglets.tsv`, "renderer process → sites" left by the extension on each pass (sites only, no titles), for a script run on resume
 - services: `~/.config/systemd/user/battrack.service`, `battrack-maj.service`, `battrack-maj.timer`

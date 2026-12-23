@@ -62,6 +62,12 @@ impl Tracker {
         }
     }
 
+    pub fn watch_apps(&self) {
+        if !self.nowrite {
+            crate::alert::watch(&self.acc, &self.apps, &self.paths, self.hz);
+        }
+    }
+
     /// jours/YYYY-MM-DD.tsv: the state as it was at the first save of the day, kept forever.
     /// One day's use is the next day's file minus this one.
     fn day_snapshot(&self) {

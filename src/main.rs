@@ -1,3 +1,4 @@
+mod alert;
 mod host;
 mod hw;
 mod procs;
@@ -108,6 +109,9 @@ fn daemon(interval: u64) -> i32 {
             t.save();
             since_save = 0;
             t.need_save = false;
+            if t.on_battery() {
+                t.watch_apps();
+            }
         }
         if handle_signals(&mut t) {
             return 0;
@@ -191,6 +195,7 @@ fn usage() {
   battrack report   rapport court (à coller à Claude)
   battrack copy     rapport → presse-papier
   battrack now      dernière minute
+  battrack alertes [FOIS POINTS]   les alertes qu'auraient données les jours enregistrés
   battrack reset    remet les compteurs à zéro
   battrack bench    coût d'un échantillon + puissance instantanée
   battrack daemon [-i SEC]   (lancé par systemd --user)",
@@ -239,6 +244,12 @@ fn main() {
                     println!("état effacé (démon arrêté)");
                 }
             }
+            0
+        }
+        "alertes" => {
+            let arg = |i: usize, d: f64| args.get(i).and_then(|v| v.parse().ok()).unwrap_or(d);
+            let hz = sysconf(libc::_SC_CLK_TCK).max(1) as f64;
+            print!("{}", alert::replay(&Paths::new(), hz, arg(2, alert::FACTOR), arg(3, alert::EXCESS)));
             0
         }
         "bench" => bench(),
