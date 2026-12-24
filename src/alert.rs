@@ -64,13 +64,13 @@ fn compare(week: &Snap, morning: &Snap, now: &Snap, factor: f64, excess: f64) ->
     out
 }
 
-fn days(state_dir: &str) -> Vec<String> {
+pub fn days(state_dir: &str) -> Vec<String> {
     let mut v = dir_names(&format!("{state_dir}/jours"));
     v.retain(|n| n.ends_with(".tsv"));
     v
 }
 
-fn day_path(state_dir: &str, name: &str) -> String {
+pub fn day_path(state_dir: &str, name: &str) -> String {
     format!("{state_dir}/jours/{name}")
 }
 

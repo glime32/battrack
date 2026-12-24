@@ -1,6 +1,7 @@
 mod alert;
 mod host;
 mod hw;
+mod modes;
 mod procs;
 mod report;
 mod state;
@@ -196,6 +197,7 @@ fn usage() {
   battrack copy     rapport → presse-papier
   battrack now      dernière minute
   battrack alertes [FOIS POINTS]   les alertes qu'auraient données les jours enregistrés
+  battrack modes    autonomie en Économie, Équilibré et Performance, d'après tes mesures
   battrack reset    remet les compteurs à zéro
   battrack bench    coût d'un échantillon + puissance instantanée
   battrack daemon [-i SEC]   (lancé par systemd --user)",
@@ -250,6 +252,11 @@ fn main() {
             let arg = |i: usize, d: f64| args.get(i).and_then(|v| v.parse().ok()).unwrap_or(d);
             let hz = sysconf(libc::_SC_CLK_TCK).max(1) as f64;
             print!("{}", alert::replay(&Paths::new(), hz, arg(2, alert::FACTOR), arg(3, alert::EXCESS)));
+            0
+        }
+        "modes" => {
+            let raw = args.get(2).is_some_and(|a| a == "--brut");
+            print!("{}", modes::modes(&Paths::new(), &Hw::discover(), raw));
             0
         }
         "bench" => bench(),
