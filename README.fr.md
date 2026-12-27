@@ -10,6 +10,8 @@ Le démon se réveille une fois par minute, lit `/proc` et `/sys`, et cumule par
 
 ## Installer
 
+**Télécharger :** [dernière version](https://github.com/glime32/battrack/releases/latest), déjà compilé pour Linux x86-64.
+
 ```fish
 curl -fsSL https://raw.githubusercontent.com/glime32/battrack/main/install.sh | bash
 ```

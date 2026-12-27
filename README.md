@@ -10,6 +10,8 @@ The daemon wakes up once a minute, reads `/proc` and `/sys`, and keeps totals pe
 
 ## Install
 
+**Download:** [latest release](https://github.com/glime32/battrack/releases/latest), built for Linux x86-64.
+
 ```sh
 curl -fsSL https://raw.githubusercontent.com/glime32/battrack/main/install.sh | bash
 ```
